@@ -16,6 +16,10 @@ def _selection_rate(scores: pd.Series, threshold: float) -> float:
     return float(approved.mean())
 
 
+PARITY_COLUMNS = ["protected_group", "n", "selection_rate", "parity_gap_vs_max"]
+OPPORTUNITY_COLUMNS = ["protected_group", "n_defaults", "tpr"]
+
+
 def demographic_parity(
     frame: pd.DataFrame,
     scores: pd.Series,
@@ -24,10 +28,20 @@ def demographic_parity(
     threshold: float = 0.5,
 ) -> pd.DataFrame:
     """Compare approval-style selection rates across synthetic groups."""
+    if len(scores) != len(frame):
+        raise ValueError("scores must have the same length as frame")
+    tmp = pd.DataFrame(
+        {
+            "group": frame[group_col].to_numpy(),
+            "score": pd.Series(scores).to_numpy(),
+        }
+    )
     rows = []
-    for group, idx in frame.groupby(group_col).groups.items():
-        rate = _selection_rate(scores.loc[idx], threshold)
-        rows.append({"protected_group": group, "n": int(len(idx)), "selection_rate": rate})
+    for group, grp in tmp.groupby("group"):
+        rate = _selection_rate(grp["score"], threshold)
+        rows.append({"protected_group": group, "n": int(len(grp)), "selection_rate": rate})
+    if not rows:
+        return pd.DataFrame(columns=PARITY_COLUMNS)
     out = pd.DataFrame(rows)
     out["parity_gap_vs_max"] = out["selection_rate"].max() - out["selection_rate"]
     return out
@@ -46,12 +60,20 @@ def equal_opportunity(
     here are a starting point for an equal-opportunity discussion, not a
     verdict.
     """
+    if len(scores) != len(frame):
+        raise ValueError("scores must have the same length as frame")
+    tmp = pd.DataFrame(
+        {
+            "group": frame[group_col].to_numpy(),
+            "default": frame["default"].astype(int).to_numpy(),
+            "predicted": (pd.Series(scores) >= threshold).astype(int).to_numpy(),
+        }
+    )
     rows = []
-    predicted = (scores >= threshold).astype(int)
-    for group, idx in frame.groupby(group_col).groups.items():
-        actual = frame.loc[idx, "default"].astype(int)
-        pred = predicted.loc[idx]
-        positives = actual == 1
-        tpr = float(pred[positives].mean()) if positives.any() else float("nan")
+    for group, grp in tmp.groupby("group"):
+        positives = grp["default"] == 1
+        tpr = float(grp.loc[positives, "predicted"].mean()) if positives.any() else float("nan")
         rows.append({"protected_group": group, "n_defaults": int(positives.sum()), "tpr": tpr})
+    if not rows:
+        return pd.DataFrame(columns=OPPORTUNITY_COLUMNS)
     return pd.DataFrame(rows)
