@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "credit-risk-scorecard"
 version = "0.1.0"
-description = "Lending Club-style credit risk scorecard with fairness and explainability stubs."
+description = "Lending Club-style WOE/PDO credit risk scorecard with KS/Gini/PSI validation, fairness audit, and adverse action explanations."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -15,6 +15,8 @@ dependencies = [
     "pandas>=2.2",
     "numpy>=1.26",
     "scikit-learn>=1.5",
+    "plotly>=5.22",
+    "streamlit>=1.36",
 ]
 
 [project.optional-dependencies]

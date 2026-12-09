@@ -1,27 +1,30 @@
 # Credit Risk Scorecard
 
-**Status: scaffold / WIP**
+**Status: active / v1**
 
-Project plan: [docs/PLAN.md](docs/PLAN.md)
+Project plan: [docs/PLAN.md](docs/PLAN.md) | Fairness & Drivers Write-Up: [docs/FAIRNESS_AND_DRIVERS.md](docs/FAIRNESS_AND_DRIVERS.md)
 
-A starter project for a Lending Club-style default prediction scorecard, with hooks for a fairness audit and a simple explainability view. It is designed as a public portfolio scaffold: the model trains, metrics are reported, and real applicant data is never committed.
+A Lending Club-style credit risk scorecard with **WOE / IV binning**, **PDO (Points to Double the Odds)** points scaling, banking-standard validation (**ROC AUC, Gini, KS statistic, Brier score, calibration, and PSI**), **ECOA / Reg B-style Adverse Action Reason Codes**, **exact Linear SHAP** local explanations, a synthetic **fairness audit**, and an interactive **Streamlit + Plotly** explorer.
 
-## Planned features
+Real applicant data is never committed; everything runs offline on bundled synthetic applications.
+
+## Features
 
 - [x] Synthetic loan-application generator (fictional applicants only)
-- [x] Download instructions for public Lending Club-style datasets
-- [x] Logistic regression scorecard baseline
-- [x] Holdout ROC AUC and average precision
-- [x] Fairness stubs: demographic parity and equal opportunity on a synthetic group
-- [x] Explainability stubs: global coefficients and a local contribution table
-- [ ] Points-based scorecard (PDO / base-points scaling)
-- [ ] WOE / binning of numeric features
-- [ ] Richer fairness report and documented limitations
-- [ ] SHAP or similar local explanations
+- [x] Download instructions for public Lending Club-style datasets (`scripts/download_lending_club.py`)
+- [x] Logistic regression scorecard baseline + WOE/IV binned logistic scorecard
+- [x] WOE / IV binning of numeric & categorical features (`WOEBinner`)
+- [x] Points-based scorecard with PDO / base-points scaling (`PointsScorecard`, default 600 at 50:1 odds, PDO 20)
+- [x] Banking validation metrics: ROC AUC, Gini, KS statistic, average precision, Brier score, calibration table, and Population Stability Index (PSI)
+- [x] Local explanations: exact Linear SHAP values (`linear_shap_row`) and top-3 ECOA-style Adverse Action Reason Codes
+- [x] Richer fairness audit: demographic parity, disparate impact (4/5ths rule), equal opportunity, and group calibration / predictive parity ([docs/FAIRNESS_AND_DRIVERS.md](docs/FAIRNESS_AND_DRIVERS.md))
+- [x] Interactive Streamlit + Plotly explorer (`src/credit_risk_scorecard/app.py`)
+- [x] GitHub Actions CI (`ruff` + `pytest`)
 
 ## Tech stack
 
-Python, pandas, NumPy, and scikit-learn.
+- Python 3.11+, pandas, NumPy, scikit-learn
+- Plotly + Streamlit for interactive score distributions, IV charts, calibration plots, SHAP waterfalls, and fairness views
 
 ## How to run
 
@@ -29,7 +32,18 @@ Python, pandas, NumPy, and scikit-learn.
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+
+# Run the CLI scorecard report (WOE/IV, points table, adverse action reasons, fairness)
 python -m credit_risk_scorecard
+
+# Customize PDO scaling
+python -m credit_risk_scorecard --base-score 600 --base-odds 50 --pdo 20
+
+# Launch the interactive Streamlit explorer
+streamlit run src/credit_risk_scorecard/app.py
+
+# Lint and test
+ruff check .
 pytest
 ```
 
@@ -40,7 +54,7 @@ pytest
 
 ## Fairness and explainability
 
-The fairness and explanation modules are educational stubs. They are not a fair-lending compliance review and should not be run on real customer data in this repo.
+See [docs/FAIRNESS_AND_DRIVERS.md](docs/FAIRNESS_AND_DRIVERS.md) for a discussion of score drivers, banking validation metrics, and fair-lending limitations. These modules are educational demonstrations on fictional data — not a fair-lending compliance review.
 
 ## License
 

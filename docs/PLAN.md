@@ -1,6 +1,6 @@
 # Plan: Credit Risk Scorecard
 
-**Status: scaffold / WIP.** The model trains and metrics are reported; real applicant data is never committed.
+**Status: v1 complete.** WOE/IV binning, PDO points-based scorecard, banking validation metrics (KS, Gini, Brier, PSI, calibration), exact Linear SHAP, ECOA-style adverse action reasons, fairness write-up, Streamlit + Plotly explorer, and CI are implemented and tested on synthetic applications.
 
 This page collects the plan for this project in one place. It combines the original project idea (November 26, 2026) with the feature checklist in the [README](../README.md).
 
@@ -12,27 +12,23 @@ A Lending Club-style loan default prediction scorecard, with a short write-up on
 
 Status matches the README checklist.
 
-### In the scaffold
+### Completed
 
 - [x] Synthetic loan-application generator (fictional applicants only)
 - [x] Download instructions for public Lending Club-style datasets
 - [x] Logistic regression scorecard baseline
-- [x] Holdout ROC AUC and average precision
-- [x] Fairness stubs: demographic parity and equal opportunity on a synthetic group
-- [x] Explainability stubs: global coefficients and a local contribution table
-
-### Still to build
-
-- [ ] Points-based scorecard (PDO / base-points scaling)
-- [ ] WOE / binning of numeric features
-- [ ] Richer fairness report and documented limitations
-- [ ] SHAP or similar local explanations
-
-The original idea calls for a short write-up on fairness and on the factors that drive the score. That write-up belongs with the "Richer fairness report and documented limitations" item.
+- [x] WOE / IV binning of numeric & categorical features (`WOEBinner`)
+- [x] Points-based scorecard (PDO / base-points scaling via `PointsScorecard`)
+- [x] Holdout ROC AUC, Gini, KS statistic, average precision, Brier score, calibration table, and PSI
+- [x] Fairness audit: demographic parity, disparate impact ratio, equal opportunity, and group calibration / predictive parity
+- [x] Richer fairness & risk-drivers write-up with documented limitations ([docs/FAIRNESS_AND_DRIVERS.md](FAIRNESS_AND_DRIVERS.md))
+- [x] Local explanations: global coefficients, exact Linear SHAP (`linear_shap_row`), and top-3 ECOA-style Adverse Action Reason Codes
+- [x] Interactive Streamlit + Plotly explorer (`src/credit_risk_scorecard/app.py`)
+- [x] GitHub Actions CI (`ruff` + `pytest`)
 
 ## Tech stack
 
-Python, pandas, NumPy, and scikit-learn.
+Python, pandas, NumPy, scikit-learn, Plotly, and Streamlit.
 
 ## Data rules
 
@@ -41,7 +37,7 @@ Python, pandas, NumPy, and scikit-learn.
 
 ## Fairness and explainability
 
-The fairness and explanation modules are educational stubs. They are not a fair-lending compliance review and should not be run on real customer data in this repo.
+The fairness and explanation modules are educational demonstrations. They are not a fair-lending compliance review and should not be run on real customer data in this repo.
 
 ## How to run
 
