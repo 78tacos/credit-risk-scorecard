@@ -2,6 +2,8 @@
 
 **Status: scaffold / WIP**
 
+Project plan: [docs/PLAN.md](docs/PLAN.md)
+
 A starter project for a Lending Club-style default prediction scorecard, with hooks for a fairness audit and a simple explainability view. It is designed as a public portfolio scaffold: the model trains, metrics are reported, and real applicant data is never committed.
 
 ## Planned features
