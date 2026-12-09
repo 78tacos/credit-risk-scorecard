@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "credit-risk-scorecard"
-version = "0.1.0"
+version = "1.0.0"
 description = "Lending Club-style WOE/PDO credit risk scorecard with KS/Gini/PSI validation, fairness audit, and adverse action explanations."
 readme = "README.md"
 requires-python = ">=3.11"
