@@ -80,13 +80,14 @@ def equal_opportunity(
     tmp = pd.DataFrame(
         {
             "group": frame[group_col].to_numpy(),
-            "default": frame["default"].astype(int).to_numpy(),
+            "default": frame["default"].to_numpy(),
             "predicted": (pd.Series(scores) >= threshold).astype(int).to_numpy(),
         }
     )
     rows = []
     for group, grp in tmp.groupby("group"):
-        positives = grp["default"] == 1
+        actual = grp["default"].astype(int)
+        positives = actual == 1
         tpr = float(grp.loc[positives, "predicted"].mean()) if positives.any() else float("nan")
         rows.append({"protected_group": group, "n_defaults": int(positives.sum()), "tpr": tpr})
     if not rows:
@@ -107,16 +108,17 @@ def calibration_by_group(
     tmp = pd.DataFrame(
         {
             "group": frame[group_col].to_numpy(),
-            "default": frame["default"].astype(int).to_numpy(),
+            "default": frame["default"].to_numpy(),
             "score": pd.Series(scores).to_numpy(dtype=float),
         }
     )
     rows = []
     for group, grp in tmp.groupby("group"):
+        actual = grp["default"].astype(int)
         mean_pred = float(grp["score"].mean())
-        obs_rate = float(grp["default"].mean())
+        obs_rate = float(actual.mean())
         flagged = grp["score"] >= threshold
-        ppv = float(grp.loc[flagged, "default"].mean()) if flagged.any() else float("nan")
+        ppv = float(actual[flagged].mean()) if flagged.any() else float("nan")
         rows.append(
             {
                 "protected_group": group,
